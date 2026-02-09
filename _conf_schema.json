@@ -1,0 +1,62 @@
+{
+  "openclaw_gateway_url": {
+    "type": "string",
+    "description": "OpenClaw Gateway URL",
+    "default": "http://host.docker.internal:18789"
+  },
+  "openclaw_agent_id": {
+    "type": "string",
+    "description": "OpenClaw Agent ID",
+    "default": "clawdbotbot"
+  },
+  "gateway_auth_token": {
+    "type": "string",
+    "description": "OpenClaw Gateway 认证 Token",
+    "default": ""
+  },
+  "admin_qq_ids": {
+    "type": "list",
+    "description": "管理员 QQ 号列表（接收私聊提醒）",
+    "default": ["2337302325"]
+  },
+  "study_groups": {
+    "type": "list",
+    "description": "学习群群号列表（管理员消息分析）",
+    "default": ["1146721829"]
+  },
+  "weather_groups": {
+    "type": "string",
+    "description": "天气群配置（JSON格式），每个群可指定多个城市。格式: {\"群号\": [\"城市1\", \"城市2\"], ...}。例: {\"951919935\": [\"重庆市忠县\", \"北京市\"], \"1146721829\": [\"重庆市忠县\"]}",
+    "default": "{}"
+  },
+  "default_city": {
+    "type": "string",
+    "description": "默认天气城市",
+    "default": "重庆市忠县"
+  },
+  "weather_cron_hour": {
+    "type": "int",
+    "description": "天气提醒时间（小时，24小时制）",
+    "default": 7
+  },
+  "weather_cron_minute": {
+    "type": "int",
+    "description": "天气提醒时间（分钟）",
+    "default": 0
+  },
+  "summary_cron_hour": {
+    "type": "int",
+    "description": "每日总结时间（小时，24小时制）",
+    "default": 21
+  },
+  "summary_cron_minute": {
+    "type": "int",
+    "description": "每日总结时间（分钟）",
+    "default": 0
+  },
+  "timeout": {
+    "type": "int",
+    "description": "OpenClaw API 请求超时时间（秒）",
+    "default": 120
+  }
+}

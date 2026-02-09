@@ -1,0 +1,5 @@
+name: astrbot_plugin_study_manager
+author: 4869-yinxu
+desc: 智能学习群管理插件 - 通过 OpenClaw AI 实现作业提醒、天气播报、备忘录管理
+version: 1.0.0
+repo: https://github.com/4869-yinxu/astrbot_plugin_study_manager

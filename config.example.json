@@ -1,0 +1,14 @@
+{
+  "openclaw_gateway_url": "http://host.docker.internal:18789",
+  "openclaw_agent_id": "clawdbotbot",
+  "gateway_auth_token": "your_token_here",
+  "admin_qq_ids": ["your_qq_id"],
+  "study_groups": ["group_id_1"],
+  "weather_groups": "{\"group_id_1\": [\"重庆市忠县\", \"北京市\"]}",
+  "default_city": "重庆市忠县",
+  "weather_cron_hour": 7,
+  "weather_cron_minute": 0,
+  "summary_cron_hour": 21,
+  "summary_cron_minute": 0,
+  "timeout": 120
+}
