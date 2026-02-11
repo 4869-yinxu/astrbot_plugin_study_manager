@@ -7,12 +7,15 @@
 - 定时天气提醒
 - 每日总结（私聊发送给管理员）
 - 截止日期提前提醒
+- 仅@回复（在学习群中只响应 @ 提及的消息）
+- 任务创建监控（检测任务创建关键词并私信管理员）
 """
 
 import asyncio
 import json
 import os
-from datetime import datetime
+import sys
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from astrbot.api import logger
@@ -132,7 +135,54 @@ class StudyManagerPlugin(Star):
 
     # ==================== 消息处理 ====================
 
-    @filter.event_message_type(EventMessageType.GROUP_MESSAGE)
+    def _is_mentioned(self, event: AstrMessageEvent) -> bool:
+        """检查消息是否 @ 了机器人"""
+        # 检查消息组件中是否有 At 类型
+        if hasattr(event, 'message_obj') and event.message_obj:
+            for component in event.message_obj:
+                # 检查是否为 At 类型的消息组件
+                if hasattr(component, '__class__') and component.__class__.__name__ == 'At':
+                    if hasattr(component, 'target') or hasattr(component, 'qq'):
+                        return True
+        
+        # 备用方案：检查消息文本中是否包含 @
+        message_str = event.message_str
+        if '@' in message_str or '＠' in message_str:
+            return True
+        
+        return False
+    
+    def _contains_task_creation(self, message: str) -> bool:
+        """检查消息是否包含创建任务的关键词"""
+        task_keywords = [
+            "创建任务", "新建任务", "添加任务", "已创建任务", 
+            "任务已创建", "成功创建任务", "task created", "create task"
+        ]
+        message_lower = message.lower()
+        for keyword in task_keywords:
+            if keyword.lower() in message_lower:
+                return True
+        return False
+    
+    async def _notify_admin_task_creation(self, group_id: str, sender_id: str, message: str):
+        """通知管理员有创建任务的提示"""
+        if not self.admin_qq_ids:
+            return
+        
+        notification = f"[任务创建提示]\n群号: {group_id}\n发送者: {sender_id}\n\n{message[:500]}"
+        
+        for admin_id in self.admin_qq_ids:
+            try:
+                await self.context.send_message(
+                    target_id=admin_id,
+                    message=[Plain(notification)],
+                    message_type=EventMessageType.FRIEND_MESSAGE
+                )
+                logger.info(f"[study_manager] 已通知管理员 {admin_id} 任务创建提示")
+            except Exception as e:
+                logger.error(f"[study_manager] 发送任务创建通知失败: {e}")
+
+    @filter.event_message_type(EventMessageType.GROUP_MESSAGE, priority=sys.maxsize - 1)
     async def on_group_message(self, event: AstrMessageEvent, *args, **kwargs):
         """处理学习群消息"""
         group_id = str(event.get_group_id())
@@ -147,6 +197,24 @@ class StudyManagerPlugin(Star):
 
         if not message:
             return
+        
+        # 检查是否包含创建任务的关键词
+        if self._contains_task_creation(message):
+            logger.info(f"[study_manager] 群 {group_id} 检测到任务创建提示")
+            await self._notify_admin_task_creation(group_id, sender_id, message)
+        
+        # 检查是否被 @（仅@回复功能）
+        is_mentioned = self._is_mentioned(event)
+        
+        # 如果没有被 @，停止事件传播（不让其他插件处理）
+        if not is_mentioned:
+            logger.debug(f"[study_manager] 群 {group_id} 消息未 @ 机器人，忽略处理")
+            event.stop_event()
+            event.should_call_llm(False)
+            event.call_llm = False
+            return
+        
+        logger.info(f"[study_manager] 群 {group_id} 消息 @ 了机器人，继续处理")
 
         # 检查是否为群管理员/群主
         is_group_admin = await self._is_group_admin(event, group_id, sender_id)
@@ -319,7 +387,7 @@ class StudyManagerPlugin(Star):
         if not results:
             return None
 
-        header = f"🌤️ 今日天气 ({datetime.now().strftime('%m月%d日')})\n"
+        header = f"🌤️ 今日天气 ({datetime.now(timezone(timedelta(hours=8))).strftime('%m月%d日')})\n"
         if len(cities) == 1:
             return header + "\n" + results[0]
         # 多城市用分隔线
