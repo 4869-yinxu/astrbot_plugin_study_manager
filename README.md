@@ -1,5 +1,9 @@
 # astrbot_plugin_study_manager
 
+> **新架构推荐：[Lumina](https://github.com/4869-yinxu/lumina)（一体化 QQ Harness Agent，免去 AstrBot + OpenClaw 双层部署）**
+>
+> 本插件的「Agent 定时联网查天气、多人任务催办与截止汇总、长期记忆与群聊管理」能力已完整内建到新项目 **[Lumina](https://github.com/4869-yinxu/lumina)** 中，直接连接 OneBot 11（[SnowLuma](https://github.com/4869-yinxu/SnowLuma)）即可单容器运行，自带 Vue 3 控制台。
+
 AstrBot 智能学习群管理插件，通过 [OpenClaw](https://github.com/nicepkg/openclaw) AI Agent 实现学习群的自动化管理。
 
 ## 功能
